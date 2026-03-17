@@ -3,6 +3,7 @@ const router = require('express').Router()
 const routes = [
     require('./user.route'),
     require('./product.route'),
+    require('./sale.route')
 
 ];
 

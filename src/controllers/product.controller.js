@@ -4,9 +4,11 @@ const {errorHandler, successHandler} = require('../utils/responses')
 const getAllProduct = async (req, res) => {
     try {
 
-        const allProducts = await productModel.getAllProduct()
+        const merchantId = req.user.merchantId
 
-        if (!allProducts || allProducts.length === 0 ) {
+        const allProducts = await productModel.getAllProduct(merchantId)
+
+        if (!allProducts.rows || allProducts.rows.length === 0 ) {
             return errorHandler(
                 res,
                 false,
@@ -18,7 +20,7 @@ const getAllProduct = async (req, res) => {
             true,
             200,
             "Menampilkan seluruh product",
-            allProducts
+            allProducts.rows
         )
 
     } catch (error) {
@@ -32,10 +34,12 @@ const getAllProduct = async (req, res) => {
 
 const createProduct = async (req, res) => {
     try {
+        
+        const merchantId = req.user.merchantId
 
-        const {name, category, unit, purchase_price, sell_price, min_stock, is_active} = req.body
+        const {name, category, unit, purchase_price, sell_price, min_stock} = req.body
 
-        if (!name || !category || !unit || !purchase_price || !sell_price || !min_stock || is_active === undefined) {
+        if (!name || !category || !unit || !purchase_price || !sell_price || !min_stock ) {
             return errorHandler(
                 res, 
                 false, 
@@ -43,13 +47,13 @@ const createProduct = async (req, res) => {
                 "Semua field wajib diisi")}        
 
         const createdProduct = await productModel.createProduct(
+            merchantId,
             name,  
             category,
             unit,
             purchase_price,
             sell_price,
-            min_stock,
-            is_active
+            min_stock
             )
 
         if (createdProduct.rowCount === 0) {
@@ -65,7 +69,7 @@ const createProduct = async (req, res) => {
             true, 
             201, 
             "Product berhasil dibuat", 
-            {name, category, unit, purchase_price, sell_price, min_stock, is_active})
+            createdProduct.rows)
 
     } catch (error) {
 
@@ -83,7 +87,7 @@ const updateProduct = async (req, res) => {
 
         const {name, category, unit, purchase_price, sell_price, min_stock, is_active} = req.body 
 
-        if (!name || !category || !unit || !purchase_price || !sell_price || !min_stock || is_active === undefined) {
+        if (!name || !category || !unit || !purchase_price || !sell_price || !min_stock || !is_active) {
 
             return errorHandler(
                 res, 
@@ -106,7 +110,7 @@ const updateProduct = async (req, res) => {
             true, 
             200, 
             "Product berhasil diperbarui", 
-            {productId, name, category, unit, purchase_price, sell_price, min_stock, is_active})        
+            updatedProduct.rows)        
         
     } catch (error) {
 
@@ -126,7 +130,9 @@ const deleteProduct = async (req, res) => {
 
         const product = await productModel.getProductById(productId)
 
-        if (!product || product.length === 0) {
+        const foundProduct = product.rows[0]
+
+        if (!foundProduct || foundProduct.length === 0) {
 
             return errorHandler(
                 res, 
@@ -151,7 +157,7 @@ const deleteProduct = async (req, res) => {
             true, 
             200, 
             "Product berhasil dihapus", 
-            {product})
+            deletedProduct.rows)
             
     } catch (error) {
 
@@ -160,7 +166,6 @@ const deleteProduct = async (req, res) => {
         false, 
         500, 
         `Internal Server Error: ${error.message}`)
-
     }
 }
 
@@ -170,7 +175,7 @@ const getProductById = async (req, res) => {
 
         const product = await productModel.getProductById(productId)
 
-        if (!product || product.length === 0) {
+        if (!product.rows[0] || product.rows[0].length === 0) {
 
             return errorHandler(
                 res, 
@@ -183,7 +188,7 @@ const getProductById = async (req, res) => {
             true, 
             200, 
             "Product berhasil ditemukan", 
-            product)
+            product.rows[0])
 
     } catch (error) {
 

@@ -11,7 +11,7 @@ const {verifyToken} = require('../middlewares/auth.middleware')
 
 router.get('/product', verifyToken, getAllProduct) 
 router.post('/product', verifyToken, createProduct)
-router.put('/product/:productId', verifyToken, updateProduct)
+router.patch('/product/:productId', verifyToken, updateProduct)
 router.delete('/product/:productId', verifyToken, deleteProduct)
 router.get('/product/:productId', verifyToken, getProductById)
 
