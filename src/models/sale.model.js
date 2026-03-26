@@ -151,8 +151,8 @@ const getSaleItems = (merchantName ,saleId) =>
 
 module.exports = {
     createSale,
+    checkProductStock,
     getAllSales,
     getSaleById,
-    getSaleItems,
-    checkProductStock
+    getSaleItems
 }

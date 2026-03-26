@@ -106,15 +106,12 @@ const createUser = async (req, res) => {
                 )
         }
 
-        const createdUser = await userModel.createUserMerchant(
+        const createdUser = await userModel.createUser(
             fullName,  
             email,
             merchantName,
             role,
             hashedPassword)
-        
-        console.log('data create:', createdUser)
-        const createdUserDetail = createdUser.rows
 
         if (createdUser.rowCount === 0) {
 

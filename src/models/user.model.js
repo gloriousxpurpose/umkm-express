@@ -21,7 +21,7 @@ const createCashier = (fullName, email, merchantName, role = 'cashier', password
             .catch(err => reject(err))
     })
 
-const createUserMerchant = async (fullName, email, merchantName, role = 'owner', password) =>
+const createUser = async (fullName, email, merchantName, role = 'owner', password) =>
 {
      try {
         await pool.query('BEGIN')
@@ -113,11 +113,11 @@ const getUserByEmail = (email) =>
 
 module.exports = {
     getAllUsers,
+    createUser,
+    createCashier,
     updateUser,
     deleteUser,
     getUserById,
     getUserByEmail,
-    createUserMerchant,
-    createCashier,
     getMerchantByName
 }
