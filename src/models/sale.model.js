@@ -108,6 +108,54 @@ const createSale = async (userId, paymentMethod, totalAmount, paidAmount, change
     }
 }
 
+const cancelSale = async (saleId, invoiceNo, userId, merchantName, items ) => {
+    const client = await pool.connect()
+
+    try {
+
+        await client.query('BEGIN')
+
+        const itemSql = `SELECT product_id, quantity FROM sales_items WHERE sale_id = $1`
+        const itemValues = [saleId]
+
+        await client.query(itemSql, itemValues)
+
+        for (const item of items) {
+            const stockSql = `
+                INSERT INTO stock_movements (id, product_id, type, source, quantity, reference, user_id, note, merchant_name)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+            `
+            const stockValues = [
+                uuidv4(), 
+                item.product_id, 
+                'IN', 
+                'CANCEL SALE', 
+                item.quantity, 
+                invoiceNo,
+                userId,
+                `Pembatalan ${invoiceNo}`,
+                merchantName
+            ]
+            await client.query(stockSql, stockValues)
+
+        }
+
+        const saleSql = `UPDATE sales SET status = 'CANCELLED' WHERE id = $1 RETURNING status`
+        const saleValues = [saleId]
+        const saleResult = await client.query(saleSql, saleValues)
+
+        await client.query('COMMIT')
+        return saleResult.rows[0]
+
+    } catch (error) {
+        await client.query('ROLLBACK')
+        throw error
+
+    } finally {
+        client.release()        
+    }
+}
+
 const getAllSales = (merchantName) =>
     new Promise((resolve, reject) => {
         const sql = `
@@ -151,6 +199,7 @@ const getSaleItems = (merchantName ,saleId) =>
 
 module.exports = {
     createSale,
+    cancelSale,
     checkProductStock,
     getAllSales,
     getSaleById,

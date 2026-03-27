@@ -210,8 +210,98 @@ const getSaleById = async (req, res) => {
     }
 }
 
+const cancelSale = async (req, res) => {
+  try {
+
+    const { invoiceNo, items } = req.body
+
+    const {saleId} = req.params
+    const userId = req.user.userId
+    const merchantName = req.user.merchantName
+
+        if (!invoiceNo || !items || items.length === 0) {
+            return errorHandler(
+                res,
+                false,
+                400,
+                "Invoice dan items wajib diisi"
+            )
+        }
+
+    const validatedItems = []    
+
+        for (const item of items) {
+            // Validasi field item
+            if (!item.product_id || !item.quantity) {
+                return errorHandler(
+                    res,
+                    false,
+                    400,
+                    "Setiap item harus memiliki product_id dan quantity"
+                )
+            }
+
+            // Validasi quantity > 0
+            if (item.quantity <= 0) {
+                return errorHandler(
+                    res,
+                    false,
+                    400,
+                    "Quantity harus lebih besar dari 0"
+                )
+            }
+
+            // Cek produk ada dan stok cukup
+            const product = await saleModel.checkProductStock(item.product_id)
+
+            if (!product) {
+                return errorHandler(
+                    res,
+                    false,
+                    404,
+                    `Produk dengan ID ${item.product_id} tidak ditemukan atau tidak aktif`
+                )
+            }
+
+            validatedItems.push({
+                product_id: item.product_id,
+                quantity: item.quantity,
+
+            })
+        }
+
+    const cancelSale = await saleModel.cancelSale(
+        saleId,
+        invoiceNo,
+        userId,
+        merchantName,
+        validatedItems
+    )
+    
+    return successHandler(
+        res, 
+        true, 
+        200, 
+        'Transaksi berhasil dibatalkan',
+        {
+            invoice_no : invoiceNo,
+            status : cancelSale.status
+        }
+    )
+
+  } catch (error) {
+        return errorHandler(
+            res,
+            false,
+            500,
+            `Internal Server Error: ${error.message}`
+        )
+  } 
+}
+
 module.exports = {
     createSale,
+    cancelSale,
     getAllSales,
     getSaleById
 }
